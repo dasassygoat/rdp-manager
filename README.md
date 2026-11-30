@@ -212,6 +212,14 @@ another profile name, `SKIP_NOTARIZE=1` to sign without submitting.
 * **Session options** per machine: which machine the sound comes out of, scale, whether to
   use all displays, whether to share the clipboard, and a folder to share into the session
   (FreeRDP only — Windows App cannot be told about one through a file it is handed).
+* **Share this Mac's cameras** per machine, a plugged-in USB one included: the session sees
+  them as its own cameras, so Teams or the Camera app on the Windows side can use one.
+  Windows App only, through `camerastoredirect` in the handed .rdp file — the bundled
+  FreeRDP reports no support for the camera channel and has no option to pass. So a machine
+  with the camera on connects with Windows App even when a saved password would have sent
+  it to FreeRDP, and is asked for the password instead; the edit form says so where the
+  setting is. Needs Windows 10 2004 or later on the other end, and Windows App will ask
+  macOS for camera access the first time.
 * **Click a machine's name** in the list to connect with its primary method, or select it
   and press Return. ⌘1 to ⌘9 connect the first nine. Right-click for the other methods,
   Wake, copy IP, edit, and delete.

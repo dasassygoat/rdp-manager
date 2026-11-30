@@ -74,6 +74,12 @@ struct MachineEditView: View {
                     }
                     Toggle("Use all displays", isOn: $machine.multipleMonitors)
                     Toggle("Share the clipboard", isOn: $machine.shareClipboard)
+                    Toggle("Share this Mac's cameras", isOn: $machine.sharesCamera)
+                    if machine.sharesCamera {
+                        Text(cameraNote)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     HStack {
                         TextField("Share a folder", text: $machine.sharedFolder,
                                   prompt: Text("none"))
@@ -154,6 +160,29 @@ struct MachineEditView: View {
         case .freerdp, .auto:
             return "RDP connections for this machine will use FreeRDP, the only client "
                 + "that can be given a password."
+        }
+    }
+
+    /// What sharing the camera costs, said where the setting is rather than left to be
+    /// discovered. Only Windows App can carry a camera — the bundled FreeRDP reports no
+    /// support for the channel — so a machine with a saved password has to choose between
+    /// the two, and it is better to say which it chose.
+    private var cameraNote: String {
+        switch Launcher.rdpPreference {
+        case .freerdp:
+            return "The client is set to FreeRDP only in Settings \u{2192} Connections, "
+                + "which cannot carry a camera. Allow Windows App there to use this."
+        case .windowsApp:
+            return "Windows App will offer every camera on this Mac to the session, "
+                + "including a USB one. Windows 10 2004 or later on the other end."
+        case .auto:
+            let password = !password.isEmpty || machine.credentialID != nil
+            return "This machine will connect with Windows App, the only client that can "
+                + "carry a camera"
+                + (password
+                   ? ", so it will ask for the password each time rather than using the "
+                     + "saved one."
+                   : ". Windows 10 2004 or later on the other end.")
         }
     }
 

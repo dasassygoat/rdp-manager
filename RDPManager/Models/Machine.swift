@@ -130,6 +130,13 @@ struct Machine: Codable, Identifiable, Hashable {
     /// Session options, applied to RDP.
     var multipleMonitors = false
     var shareClipboard = true
+    /// Whether to offer this Mac's cameras to the session, the USB one included.
+    ///
+    /// Windows App only, and only through `camerastoredirect` in the handed .rdp file. The
+    /// bundled FreeRDP says so itself — "this build does not support [MS-RDPECAM] camera
+    /// redirection channel" — and has no option to pass, so a machine that wants its camera
+    /// has to go to Windows App even when a saved password would have sent it elsewhere.
+    var sharesCamera = false
     /// A folder on this Mac to make available in the session. FreeRDP only — Windows App
     /// cannot be told about one through a handed .rdp file.
     var sharedFolder = ""
@@ -173,6 +180,7 @@ struct Machine: Codable, Identifiable, Hashable {
         monitored = try c.decodeIfPresent(Bool.self, forKey: .monitored) ?? true
         multipleMonitors = try c.decodeIfPresent(Bool.self, forKey: .multipleMonitors) ?? false
         shareClipboard = try c.decodeIfPresent(Bool.self, forKey: .shareClipboard) ?? true
+        sharesCamera = try c.decodeIfPresent(Bool.self, forKey: .sharesCamera) ?? false
         sharedFolder = try c.decodeIfPresent(String.self, forKey: .sharedFolder) ?? ""
         jumpHost = try c.decodeIfPresent(String.self, forKey: .jumpHost) ?? ""
         gateway = try c.decodeIfPresent(String.self, forKey: .gateway) ?? ""
@@ -373,6 +381,7 @@ struct MachineMerge {
         merge.field(\.monitored)
         merge.field(\.multipleMonitors)
         merge.field(\.shareClipboard)
+        merge.field(\.sharesCamera)
         merge.field(\.sharedFolder)
         merge.field(\.displayScale)
         merge.field(\.jumpHost)

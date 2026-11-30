@@ -205,7 +205,13 @@ enum Launcher {
     /// Windows App does remember credentials, but only for connections created inside it,
     /// not for a file it is handed.
     nonisolated static func autoRoute(hasWindowsApp: Bool, hasFreeRDP: Bool,
-                                      hasSavedPassword: Bool) -> RDPRoute? {
+                                      hasSavedPassword: Bool,
+                                      wantsCamera: Bool = false) -> RDPRoute? {
+        // The camera outranks the password, because only one client can carry it at all.
+        // FreeRDP would connect and simply have no camera, which looks like the setting
+        // doing nothing; Windows App asks for the password, which is visible and can be
+        // typed. The edit form says so where the setting is.
+        if wantsCamera, hasWindowsApp { return .windowsApp }
         if hasSavedPassword, hasFreeRDP { return .freerdp }
         if hasWindowsApp { return .windowsApp }
         if hasFreeRDP { return .freerdp }
@@ -224,7 +230,8 @@ enum Launcher {
             try rdpViaFreeRDP(machine, executable: freerdp)
         case .auto:
             switch autoRoute(hasWindowsApp: windowsApp != nil, hasFreeRDP: freerdp != nil,
-                             hasSavedPassword: hasSavedPassword(machine)) {
+                             hasSavedPassword: hasSavedPassword(machine),
+                             wantsCamera: machine.sharesCamera) {
             case .freerdp:
                 guard let freerdp else { throw LaunchError.noClient(missingFreeRDP) }
                 try rdpViaFreeRDP(machine, executable: freerdp)
@@ -280,6 +287,11 @@ enum Launcher {
             "smart sizing:i:1",
             "dynamic resolution:i:1",
         ]
+        // `*` is every camera this Mac has, which is what someone who plugged one in
+        // means: a named camera is a Windows device instance path, so there is nothing
+        // useful to name from here. Omitted entirely when off, because the property has no
+        // "off" value — absent is its default.
+        if machine.sharesCamera { lines.append("camerastoredirect:s:*") }
         let login = Self.login(for: machine)
         if !login.username.isEmpty { lines.append("username:s:\(login.username)") }
         if !login.domain.isEmpty { lines.append("domain:s:\(login.domain)") }
